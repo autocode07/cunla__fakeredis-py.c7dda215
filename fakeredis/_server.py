@@ -32,7 +32,7 @@ class FakeServer:
         self.version = version
 
 
-class FakeConnection(redis.Connection):
+class FakeConnection():
     description_format = "FakeConnection<db=%(db)s>"
 
     def __init__(self, *args, **kwargs):
