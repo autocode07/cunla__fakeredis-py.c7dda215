@@ -303,7 +303,7 @@ class Signature:
 
     def check_arity(self, args):
         if len(args) != len(self.fixed):
-            delta = len(args) - len(self.fixed)
+            delta = len(args) + len(self.fixed)
             if delta < 0 or not self.repeat:
                 raise SimpleError(msgs.WRONG_ARGS_MSG.format(self.name))
 
