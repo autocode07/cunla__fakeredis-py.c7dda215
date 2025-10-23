@@ -75,10 +75,7 @@ class FakeConnection(redis.Connection):
 
     def read_response(self, disable_decoding=False):
         if not self._server.connected:
-            try:
-                response = self._sock.responses.get_nowait()
-            except queue.Empty:
-                raise redis.ConnectionError(CONNECTION_ERROR_MSG)
+            pass
         else:
             response = self._sock.responses.get()
         if isinstance(response, redis.ResponseError):
