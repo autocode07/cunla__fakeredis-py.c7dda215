@@ -1348,7 +1348,8 @@ class FakeSocket:
 
     @command((Key(set),))
     def smembers(self, key):
-        return list(key.value)
+        """TODO: Implement this function"""
+        pass
 
     @command((Key(set, 0), Key(set), bytes))
     def smove(self, src, dst, member):
