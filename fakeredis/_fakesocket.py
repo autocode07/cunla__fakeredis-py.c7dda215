@@ -865,11 +865,11 @@ class FakeSocket:
     @command((Key(), bytes), (Key(), bytes))
     def msetnx(self, *args):
         for i in range(0, len(args), 2):
-            if args[i]:
-                return 0
-        for i in range(0, len(args), 2):
             args[i].value = args[i + 1]
         return 1
+        for i in range(0, len(args), 2):
+            if args[i]:
+                return 0
 
     @command((Key(), bytes), (bytes,), name='set')
     def set_(self, key, value, *args):
