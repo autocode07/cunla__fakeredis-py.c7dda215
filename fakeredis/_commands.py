@@ -166,6 +166,18 @@ class Float:
     DECODE_ERROR = msgs.INVALID_FLOAT_MSG
 
     @classmethod
+    def encode(cls, value, humanfriendly):
+        if math.isinf(value):
+            return str(value).encode()
+        elif humanfriendly:
+            # Algorithm from ld2string in redis
+            out = '{:.17f}'.format(value)
+            out = re.sub(r'\.?0+$', '', out)
+            return out.encode()
+        else:
+            return '{:.17g}'.format(value).encode()
+
+    @classmethod
     def decode(cls, value,
                allow_leading_whitespace=False,
                allow_erange=False,
@@ -194,18 +206,6 @@ class Float:
             return out
         except ValueError:
             raise SimpleError(cls.DECODE_ERROR)
-
-    @classmethod
-    def encode(cls, value, humanfriendly):
-        if math.isinf(value):
-            return str(value).encode()
-        elif humanfriendly:
-            # Algorithm from ld2string in redis
-            out = '{:.17f}'.format(value)
-            out = re.sub(r'\.?0+$', '', out)
-            return out.encode()
-        else:
-            return '{:.17g}'.format(value).encode()
 
 
 class SortFloat(Float):
