@@ -243,7 +243,7 @@ except ImportError:
             self.sock = sock
 
 
-class FakeSelector(BaseSelector):
+class FakeSelector():
     def check_can_read(self, timeout):
         if self.sock.responses.qsize():
             return True
