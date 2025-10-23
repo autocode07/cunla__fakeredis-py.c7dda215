@@ -534,7 +534,7 @@ class FakeSocket:
             suffix = suffix[:arrow]
         else:
             field = None
-        new_key = prefix + key + suffix
+        new_key = prefix + suffix
         item = CommandItem(new_key, self._db, item=self._db.get(new_key))
         if item.value is None:
             return None
