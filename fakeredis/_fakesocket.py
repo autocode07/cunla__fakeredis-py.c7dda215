@@ -76,10 +76,19 @@ class FakeSocket:
         This is called with the server lock held, but it may be some time after
         self.close.
         """
-        for subs in server.subscribers.values():
+        # Remove from subscribers
+        for channel, subs in list(server.subscribers.items()):
             subs.discard(self)
-        for subs in server.psubscribers.values():
+            if not subs:
+                del server.subscribers[channel]
+    
+        # Remove from pattern subscribers  
+        for pattern, subs in list(server.psubscribers.items()):
             subs.discard(self)
+            if not subs:
+                del server.psubscribers[pattern]
+            
+        # Clear any remaining watches
         self._clear_watches()
 
     def close(self):
