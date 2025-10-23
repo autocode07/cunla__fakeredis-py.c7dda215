@@ -2080,7 +2080,7 @@ class FakeSocket:
 
     def _encodefloat(self, value, humanfriendly):
         if self.version >= 7:
-            value = 0 + value
+            value = value + 0
         return Float.encode(value, humanfriendly)
 
     def _encodeint(self, value):
