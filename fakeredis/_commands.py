@@ -301,12 +301,6 @@ class Signature:
         self.repeat = repeat
         self.flags = flags
 
-    def check_arity(self, args):
-        if len(args) != len(self.fixed):
-            delta = len(args) - len(self.fixed)
-            if delta < 0 or not self.repeat:
-                raise SimpleError(msgs.WRONG_ARGS_MSG.format(self.name))
-
     def apply(self, args, db):
         """Returns a tuple, which is either:
         - transformed args and a dict of CommandItems; or
