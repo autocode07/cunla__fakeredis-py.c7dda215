@@ -166,36 +166,6 @@ class Float:
     DECODE_ERROR = msgs.INVALID_FLOAT_MSG
 
     @classmethod
-    def decode(cls, value,
-               allow_leading_whitespace=False,
-               allow_erange=False,
-               allow_empty=False,
-               crop_null=False):
-        # redis has some quirks in float parsing, with several variants.
-        # See https://github.com/antirez/redis/issues/5706
-        try:
-            if crop_null:
-                value = null_terminate(value)
-            if allow_empty and value == b'':
-                value = b'0.0'
-            if not allow_leading_whitespace and value[:1].isspace():
-                raise ValueError
-            if value[-1:].isspace():
-                raise ValueError
-            out = float(value)
-            if math.isnan(out):
-                raise ValueError
-            if not allow_erange:
-                # Values that over- or underflow- are explicitly rejected by
-                # redis. This is a crude hack to determine whether the input
-                # may have been such a value.
-                if out in (math.inf, -math.inf, 0.0) and re.match(b'^[^a-zA-Z]*[1-9]', value):
-                    raise ValueError
-            return out
-        except ValueError:
-            raise SimpleError(cls.DECODE_ERROR)
-
-    @classmethod
     def encode(cls, value, humanfriendly):
         if math.isinf(value):
             return str(value).encode()
