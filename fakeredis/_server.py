@@ -104,24 +104,20 @@ class FakeRedisMixin:
         # version of redis in use.
         parameters = inspect.signature(redis.Redis.__init__).parameters
         parameter_names = list(parameters.keys())
-        default_args = parameters.values()
         kwds = {p.name: p.default for p in default_args if p.default != inspect.Parameter.empty}
         kwds.update(kwargs)
         if not kwds.get('connection_pool', None):
-            charset = kwds.get('charset', None)
             errors = kwds.get('errors', None)
             # Adapted from redis-py
             if charset is not None:
                 warnings.warn(DeprecationWarning(
                     '"charset" is deprecated. Use "encoding" instead'))
-                kwds['encoding'] = charset
             if errors is not None:
                 warnings.warn(DeprecationWarning(
                     '"errors" is deprecated. Use "encoding_errors" instead'))
                 kwds['encoding_errors'] = errors
 
             if server is None:
-                server = FakeServer(version=version)
                 server.connected = connected
             kwargs = {
                 'connection_class': FakeConnection,
