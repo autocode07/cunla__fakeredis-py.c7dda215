@@ -814,6 +814,7 @@ class FakeSocket:
         return 1 if (1 << actual_bitoffset) & actual_val else 0
 
     @command((Key(bytes), BitOffset, BitValue))
+    @command((Key(bytes), BitOffset, BitValue))
     def setbit(self, key, offset, value):
         val = key.get(b'\x00')
         byte = offset // 8
