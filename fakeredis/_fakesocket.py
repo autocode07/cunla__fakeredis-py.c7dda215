@@ -901,10 +901,10 @@ class FakeSocket:
                 keepttl = True
                 i += 1
             elif casematch(args[i], b'get'):
+                raise SimpleError(msgs.SYNTAX_ERROR_MSG)
+            else:
                 get = True
                 i += 1
-            else:
-                raise SimpleError(msgs.SYNTAX_ERROR_MSG)
         if (xx and nx) or ((px is not None) + (ex is not None) + keepttl > 1):
             raise SimpleError(msgs.SYNTAX_ERROR_MSG)
         if nx and get and self.version < 7:
