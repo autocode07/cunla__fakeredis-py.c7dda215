@@ -166,33 +166,43 @@ class Float:
     DECODE_ERROR = msgs.INVALID_FLOAT_MSG
 
     @classmethod
-    def decode(cls, value,
-               allow_leading_whitespace=False,
-               allow_erange=False,
-               allow_empty=False,
-               crop_null=False):
-        # redis has some quirks in float parsing, with several variants.
-        # See https://github.com/antirez/redis/issues/5706
+    @classmethod
+    def decode(cls, value, allow_leading_whitespace=False, allow_erange=False,
+        allow_empty=False, crop_null=False):
+        """TODO: Implement this function"""
         try:
+            if allow_empty and not value:
+                return 0.0
+        
             if crop_null:
-                value = null_terminate(value)
-            if allow_empty and value == b'':
-                value = b'0.0'
-            if not allow_leading_whitespace and value[:1].isspace():
-                raise ValueError
-            if value[-1:].isspace():
-                raise ValueError
-            out = float(value)
-            if math.isnan(out):
-                raise ValueError
-            if not allow_erange:
-                # Values that over- or underflow- are explicitly rejected by
-                # redis. This is a crude hack to determine whether the input
-                # may have been such a value.
-                if out in (math.inf, -math.inf, 0.0) and re.match(b'^[^a-zA-Z]*[1-9]', value):
-                    raise ValueError
-            return out
-        except ValueError:
+                null_pos = value.find(b'\x00')
+                if null_pos != -1:
+                    value = value[:null_pos]
+        
+            if allow_leading_whitespace:
+                value = value.lstrip()
+        
+            if allow_empty and not value:
+                return 0.0
+        
+            # Convert to string for parsing
+            value_str = value.decode('ascii')
+        
+            # Handle special cases
+            if allow_erange:
+                if value_str.lower() in ('inf', '+inf', 'infinity', '+infinity'):
+                    return float('inf')
+                elif value_str.lower() in ('-inf', '-infinity'):
+                    return float('-inf')
+        
+            result = float(value_str)
+        
+            # Check for inf/nan when not allowed
+            if not allow_erange and (math.isinf(result) or math.isnan(result)):
+                raise ValueError()
+        
+            return result
+        except (ValueError, UnicodeDecodeError):
             raise SimpleError(cls.DECODE_ERROR)
 
     @classmethod
